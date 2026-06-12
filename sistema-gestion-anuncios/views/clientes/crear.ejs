@@ -1,0 +1,72 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Nuevo Cliente</h1>
+    <p class="page-subtitle">Registre un nuevo cliente en el sistema</p>
+  </div>
+  <a href="/clientes" class="btn btn-secondary">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <line x1="19" y1="12" x2="5" y2="12"></line>
+      <polyline points="12 19 5 12 12 5"></polyline>
+    </svg>
+    Volver
+  </a>
+</div>
+
+<div class="form-container">
+  <div class="card">
+    <div class="card-body">
+      <form action="/clientes/crear" method="POST" class="form-layout" novalidate>
+        <div class="form-row">
+          <div class="form-group form-col-2">
+            <label class="form-label" for="nombre_razon_social">Nombre o Razon Social *</label>
+            <input type="text" id="nombre_razon_social" name="nombre_razon_social" class="form-input <%= errores && errores.find(e => e.campo === 'nombre_razon_social') ? 'is-invalid' : '' %>" value="<%= datos.nombre_razon_social || '' %>" placeholder="Ej: Comercial Andina SAC" required>
+            <% if (errores && errores.find(e => e.campo === 'nombre_razon_social')) { %>
+              <span class="form-error"><%= errores.find(e => e.campo === 'nombre_razon_social').mensaje %></span>
+            <% } %>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group form-col-2">
+            <label class="form-label" for="documento">Numero de Documento *</label>
+            <input type="text" id="documento" name="documento" class="form-input <%= errores && errores.find(e => e.campo === 'documento') ? 'is-invalid' : '' %>" value="<%= datos.documento || '' %>" placeholder="Ej: 20458796321" required>
+            <% if (errores && errores.find(e => e.campo === 'documento')) { %>
+              <span class="form-error"><%= errores.find(e => e.campo === 'documento').mensaje %></span>
+            <% } %>
+          </div>
+          <div class="form-group form-col-2">
+            <label class="form-label" for="telefono">Telefono *</label>
+            <input type="text" id="telefono" name="telefono" class="form-input <%= errores && errores.find(e => e.campo === 'telefono') ? 'is-invalid' : '' %>" value="<%= datos.telefono || '' %>" placeholder="Ej: 987654321" required>
+            <% if (errores && errores.find(e => e.campo === 'telefono')) { %>
+              <span class="form-error"><%= errores.find(e => e.campo === 'telefono').mensaje %></span>
+            <% } %>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group form-col-2">
+            <label class="form-label" for="correo">Correo Electronico *</label>
+            <input type="email" id="correo" name="correo" class="form-input <%= errores && errores.find(e => e.campo === 'correo') ? 'is-invalid' : '' %>" value="<%= datos.correo || '' %>" placeholder="Ej: contacto@empresa.com" required>
+            <% if (errores && errores.find(e => e.campo === 'correo')) { %>
+              <span class="form-error"><%= errores.find(e => e.campo === 'correo').mensaje %></span>
+            <% } %>
+          </div>
+          <div class="form-group form-col-2">
+            <label class="form-label" for="direccion">Direccion</label>
+            <input type="text" id="direccion" name="direccion" class="form-input" value="<%= datos.direccion || '' %>" placeholder="Ej: Av. Principal 123, Lima">
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <a href="/clientes" class="btn btn-secondary">Cancelar</a>
+          <button type="submit" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            Guardar Cliente
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div

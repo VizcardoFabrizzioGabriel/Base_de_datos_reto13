@@ -1,0 +1,172 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Aprobaciones Editoriales</h1>
+    <p class="page-subtitle">Revision y aprobacion de anuncios para publicacion</p>
+  </div>
+</div>
+
+<div class="info-banner">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <circle cx="12" cy="12" r="10"></circle>
+    <line x1="12" y1="16" x2="12" y2="12"></line>
+    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+  </svg>
+  <span>Solo los anuncios que han sido revisados ortograficamente pueden ser aprobados o rechazados.</span>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Anuncios en Espera de Aprobacion</h3>
+    <span class="result-count"><%= anuncios.length %> pendientes</span>
+  </div>
+  <div class="card-body" style="padding: 0;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Cliente</th>
+          <th>Contenido</th>
+          <th>Palabras</th>
+          <th>Costo</th>
+          <th>F. Registro</th>
+          <th style="width: 200px;">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (anuncios.length === 0) { %>
+          <tr>
+            <td colspan="7" class="empty-state">
+              <div class="empty-content">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--color-text-muted); margin-bottom: var(--spacing-md);">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+                <p>No hay anuncios pendientes de aprobacion</p>
+                <span class="empty-sub">Todos los anuncios revisados han sido procesados</span>
+              </div>
+            </td>
+          </tr>
+        <% } else { %>
+          <% anuncios.forEach(function(anuncio) { %>
+            <tr>
+              <td><span class="id-badge">#<%= anuncio.id_anuncio %></span></td>
+              <td><strong><%= anuncio.nombre_razon_social || anuncio.cliente %></strong></td>
+              <td>
+                <div class="content-preview" title="<%= anuncio.contenido %>">
+                  <%= anuncio.contenido.length > 80 ? anuncio.contenido.substring(0, 80) + '...' : anuncio.contenido %>
+                </div>
+              </td>
+              <td><span class="word-count"><%= anuncio.cantidad_palabras %></span></td>
+              <td>S/ <%= parseFloat(anuncio.costo).toFixed(2) %></td>
+              <td><%= new Date(anuncio.fecha_registro).toLocaleDateString('es-PE') %></td>
+              <td>
+                <div class="action-buttons">
+                  <button type="button" class="btn-action approve btn-aprobar" data-id="<%= anuncio.id_anuncio %>" data-cliente="<%= anuncio.nombre_razon_social || anuncio.cliente %>" title="Aprobar">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    Aprobar
+                  </button>
+                  <button type="button" class="btn-action reject btn-rechazar" data-id="<%= anuncio.id_anuncio %>" data-cliente="<%= anuncio.nombre_razon_social || anuncio.cliente %>" title="Rechazar">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <line x1="18" y1="6" x2="6" y2="18"></line>
+                      <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                    Rechazar
+                  </button>
+                </div>
+              </td>
+            </tr>
+          <% }); %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Aprobar -->
+<div class="modal-overlay" id="modalAprobar">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">Aprobar Anuncio</h3>
+      <p class="modal-subtitle" id="aprobarSubtitle"></p>
+    </div>
+    <form action="" method="POST" id="formAprobar">
+      <div class="form-group">
+        <label class="form-label" for="observacionAprobar">Observacion (opcional)</label>
+        <textarea name="observacion" id="observacionAprobar" class="form-input" rows="3" placeholder="Ingrese una observacion sobre la aprobacion..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalAprobar')">Cancelar</button>
+        <button type="submit" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          Confirmar Aprobacion
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Rechazar -->
+<div class="modal-overlay" id="modalRechazar">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">Rechazar Anuncio</h3>
+      <p class="modal-subtitle" id="rechazarSubtitle"></p>
+    </div>
+    <form action="" method="POST" id="formRechazar">
+      <div class="form-group">
+        <label class="form-label" for="observacionRechazar">Motivo del Rechazo *</label>
+        <textarea name="observacion" id="observacionRechazar" class="form-input" rows="3" placeholder="Indique el motivo del rechazo..." required></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalRechazar')">Cancelar</button>
+        <button type="submit" class="btn btn-danger">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+          Confirmar Rechazo
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function() {
+  document.querySelectorAll('.btn-aprobar').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var id = this.getAttribute('data-id');
+      var cliente = this.getAttribute('data-cliente');
+      document.getElementById('aprobarSubtitle').textContent = 'Anuncio de: ' + cliente;
+      document.getElementById('formAprobar').action = '/aprobacion/aprobar/' + id;
+      document.getElementById('modalAprobar').classList.add('active');
+    });
+  });
+
+  document.querySelectorAll('.btn-rechazar').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var id = this.getAttribute('data-id');
+      var cliente = this.getAttribute('data-cliente');
+      document.getElementById('rechazarSubtitle').textContent = 'Anuncio de: ' + cliente;
+      document.getElementById('formRechazar').action = '/aprobacion/rechazar/' + id;
+      document.getElementById('modalRechazar').classList.add('active');
+    });
+  });
+})();
+
+function cerrarModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(function(modal) {
+  modal.addEventListener('click', function(e) {
+    if (e.target === this) {
+      this.classList.remove('active');
+    }
+  });
+});
+</script>

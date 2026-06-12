@@ -1,0 +1,139 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Programacion de Publicaciones</h1>
+    <p class="page-subtitle">Asignacion de fechas de publicacion para anuncios aprobados</p>
+  </div>
+</div>
+
+<div class="info-banner">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <circle cx="12" cy="12" r="10"></circle>
+    <line x1="12" y1="16" x2="12" y2="12"></line>
+    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+  </svg>
+  <span>Solo los anuncios aprobados pueden programarse para publicacion. Los rechazados quedan excluidos.</span>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Anuncios Aprobados Sin Programar</h3>
+    <span class="result-count"><%= anuncios.length %> disponibles</span>
+  </div>
+  <div class="card-body" style="padding: 0;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Cliente</th>
+          <th>Contenido</th>
+          <th>Palabras</th>
+          <th>Costo</th>
+          <th>F. Aprobacion</th>
+          <th style="width: 160px;">Accion</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (anuncios.length === 0) { %>
+          <tr>
+            <td colspan="7" class="empty-state">
+              <div class="empty-content">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--color-text-muted); margin-bottom: var(--spacing-md);">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <p>No hay anuncios aprobados pendientes de programacion</p>
+                <span class="empty-sub">Todos los anuncios aprobados han sido programados</span>
+              </div>
+            </td>
+          </tr>
+        <% } else { %>
+          <% anuncios.forEach(function(anuncio) { %>
+            <tr>
+              <td><span class="id-badge">#<%= anuncio.id_anuncio %></span></td>
+              <td><strong><%= anuncio.nombre_razon_social || anuncio.cliente %></strong></td>
+              <td>
+                <div class="content-preview" title="<%= anuncio.contenido %>">
+                  <%= anuncio.contenido.length > 80 ? anuncio.contenido.substring(0, 80) + '...' : anuncio.contenido %>
+                </div>
+              </td>
+              <td><span class="word-count"><%= anuncio.cantidad_palabras %></span></td>
+              <td>S/ <%= parseFloat(anuncio.costo).toFixed(2) %></td>
+              <td><%= anuncio.fecha_aprobacion ? new Date(anuncio.fecha_aprobacion).toLocaleDateString('es-PE') : '-' %></td>
+              <td>
+                <button type="button" class="btn-action schedule btn-programar" data-id="<%= anuncio.id_anuncio %>" data-cliente="<%= anuncio.nombre_razon_social || anuncio.cliente %>">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  Programar
+                </button>
+              </td>
+            </tr>
+          <% }); %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Programar -->
+<div class="modal-overlay" id="modalProgramar">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">Programar Publicacion</h3>
+      <p class="modal-subtitle" id="programarSubtitle"></p>
+    </div>
+    <form action="" method="POST" id="formProgramar">
+      <div class="form-group">
+        <label class="form-label" for="fecha_publicacion">Fecha de Publicacion *</label>
+        <input type="date" id="fecha_publicacion" name="fecha_publicacion" class="form-input" required>
+        <span class="form-hint">La fecha debe ser igual o posterior a hoy</span>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalProgramar')">Cancelar</button>
+        <button type="submit" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          Confirmar Programacion
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function() {
+  document.querySelectorAll('.btn-programar').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var id = this.getAttribute('data-id');
+      var cliente = this.getAttribute('data-cliente');
+      document.getElementById('programarSubtitle').textContent = 'Anuncio de: ' + cliente;
+      document.getElementById('formProgramar').action = '/programacion/' + id;
+      document.getElementById('modalProgramar').classList.add('active');
+    });
+  });
+  
+  var hoy = new Date().toISOString().split('T')[0];
+  document.getElementById('fecha_publicacion').setAttribute('min', hoy);
+})();
+
+function cerrarModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(function(modal) {
+  modal.addEventListener('click', function(e) {
+    if (e.target === this) {
+      this.classList.remove('active');
+    }
+  });
+});
+</script>

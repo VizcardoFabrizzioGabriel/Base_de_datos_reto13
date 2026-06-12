@@ -1,0 +1,170 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Reportes</h1>
+    <p class="page-subtitle">Generacion de reportes y exportacion de datos</p>
+  </div>
+</div>
+
+<div class="report-filters">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Filtros de Busqueda</h3>
+    </div>
+    <div class="card-body">
+      <div class="filter-row">
+        <form action="/reportes/por-fecha" method="GET" class="filter-form">
+          <div class="form-group filter-field">
+            <label class="form-label" for="fecha">Fecha de Publicacion</label>
+            <input type="date" id="fecha" name="fecha" class="form-input" value="<%= typeof fecha !== 'undefined' && fecha !== 'manana' ? fecha : '' %>" required>
+          </div>
+          <button type="submit" class="btn btn-primary filter-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.35-4.35"></path>
+            </svg>
+            Buscar
+          </button>
+        </form>
+        
+        <a href="/reportes/dia-siguiente" class="btn btn-secondary filter-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          Anuncios del Dia Siguiente
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% if (typeof resultados !== 'undefined' && resultados !== null) { %>
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">
+        <% if (typeof vista !== 'undefined' && vista === 'diaSiguiente') { %>
+          Anuncios Programados para Manana
+        <% } else if (typeof fecha !== 'undefined' && fecha !== 'manana') { %>
+          Resultados para <%= new Date(fecha).toLocaleDateString('es-PE', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) %>
+        <% } else { %>
+          Resultados de la Busqueda
+        <% } %>
+      </h3>
+      <span class="result-count"><%= resultados.length %> registros</span>
+    </div>
+    
+    <% if (resultados.length > 0) { %>
+      <div class="export-bar">
+        <span class="export-label">Exportar como:</span>
+        <% 
+          var exportUrl = '';
+          if (typeof vista !== 'undefined' && vista === 'diaSiguiente') {
+            exportUrl = '?tipo=dia_siguiente';
+          } else if (typeof fecha !== 'undefined' && fecha !== 'manana') {
+            exportUrl = '?tipo=fecha&fecha=' + fecha;
+          }
+        %>
+        <a href="/reportes/exportar/csv<%= exportUrl %>" class="btn-export csv">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          CSV
+        </a>
+        <a href="/reportes/exportar/excel<%= exportUrl %>" class="btn-export excel">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          Excel
+        </a>
+        <a href="/reportes/exportar/pdf<%= exportUrl %>" class="btn-export pdf">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          PDF
+        </a>
+      </div>
+    <% } %>
+    
+    <div class="card-body" style="padding: 0;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Cliente</th>
+            <th>Documento</th>
+            <th>Contenido</th>
+            <th>F. Registro</th>
+            <th>F. Publicacion</th>
+            <th>Palabras</th>
+            <th>Costo</th>
+            <th>Revision</th>
+            <th>Aprobacion</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (resultados.length === 0) { %>
+            <tr>
+              <td colspan="10" class="empty-state">
+                <div class="empty-content">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--color-text-muted); margin-bottom: var(--spacing-md);">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                  </svg>
+                  <p>No se encontraron resultados</p>
+                </div>
+              </td>
+            </tr>
+          <% } else { %>
+            <% resultados.forEach(function(row) { %>
+              <tr>
+                <td><span class="id-badge">#<%= row.id_anuncio %></span></td>
+                <td><strong><%= row.nombre_razon_social || row.cliente %></strong></td>
+                <td><%= row.documento %></td>
+                <td>
+                  <div class="content-preview" title="<%= row.contenido %>">
+                    <%= row.contenido.length > 60 ? row.contenido.substring(0, 60) + '...' : row.contenido %>
+                  </div>
+                </td>
+                <td><%= row.fecha_registro ? new Date(row.fecha_registro).toLocaleDateString('es-PE') : '-' %></td>
+                <td><%= row.fecha_publicacion ? new Date(row.fecha_publicacion).toLocaleDateString('es-PE') : '-' %></td>
+                <td><span class="word-count"><%= row.cantidad_palabras %></span></td>
+                <td>S/ <%= parseFloat(row.costo).toFixed(2) %></td>
+                <td>
+                  <% if (row.id_estado_revision === 1 || row.estado_revision === 'Pendiente') { %>
+                    <span class="badge badge-pendiente">Pendiente</span>
+                  <% } else { %>
+                    <span class="badge badge-revisado">Revisado</span>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (row.id_estado_aprobacion === 1 || row.estado_aprobacion === 'Pendiente') { %>
+                    <span class="badge badge-pendiente">Pendiente</span>
+                  <% } else if (row.id_estado_aprobacion === 2 || row.estado_aprobacion === 'Aprobado') { %>
+                    <span class="badge badge-aprobado">Aprobado</span>
+                  <% } else { %>
+                    <span class="badge badge-rechazado">Rechazado</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }); %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% } %>

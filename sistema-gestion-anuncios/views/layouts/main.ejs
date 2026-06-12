@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <%- include('../partials/head') %>
+</head>
+<body>
+  <div class="app-container">
+    <%- include('../partials/sidebar') %>
+    
+    <div class="main-content">
+      <%- include('../partials/navbar') %>
+      
+      <main class="content-wrapper">
+        <%- include('../partials/toast') %>
+        <%- body %>
+      </main>
+      
+      <%- include('../partials/footer') %>
+    </div>
+  </div>
+  
+  <script src="/js/main.js"></script>
+</body>
+</html>
